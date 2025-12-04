@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="day" data-mood="peaceful">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flux Studio: Живое Портфолио</title>
+    <!-- Подключение Tailwind CSS для быстрой разработки и адаптивности -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /*
+         * =========================================================
+         * 1. CSS Переменные для Цветов, Времени Суток и Настроения
+         * =========================================================
+         */
+
+        :root {
+            --font-inter: 'Inter', sans-serif;
+            --duration: 0.5s; /* Общая длительность переходов */
+        }
+
+        body {
+            font-family: var(--font-inter);
+            transition: background-color var(--duration), color var(--duration);
+        }
+
+        /* --- ПЕРЕМЕННЫЕ ПО ВРЕМЕНИ СУТОК (data-theme) --- */
+
+        /* Утро (Morning) */
+        [data-theme="morning"] {
+            --color-bg: #F0F9FF; /* Небесно-голубой, очень светлый */
+            --color-text: #172554;
+            --color-primary: #059669; /* Свежий зеленый */
+            --color-secondary: #94A3B8;
+            --shadow-intensity: 0.1;
+            --gradient-bg: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+        }
+
+        /* День (Day) */
+        [data-theme="day"] {
+            --color-bg: #FFFFFF;
+            --color-text: #111827;
+            --color-primary: #3B82F6; /* Активный синий */
+            --color-secondary: #4B5563;
+            --shadow-intensity: 0.2;
+            --gradient-bg: linear-gradient(135deg, #FFFFFF 0%, #F3F4F6 100%);
+        }
+
+        /* Вечер (Evening) */
+        [data-theme="evening"] {
+            --color-bg: #1F2937; /* Темно-синий/серый */
+            --color-text: #F3F4F6;
+            --color-primary: #FBBF24; /* Теплый золотистый */
+            --color-secondary: #D1D5DB;
+            --shadow-intensity: 0.3;
+            --gradient-bg: linear-gradient(135deg, #1F2937 0%, #374151 100%);
+        }
+
+        /* Ночь (Night) */
+        [data-theme="night"] {
+            --color-bg: #030712;
+            --color-text: #9CA3AF; /* Более тусклый светлый */
+            --color-primary: #A78BFA; /* Фиолетовый неон */
+            --color-secondary: #4B5563;
+            --shadow-intensity: 0.5;
+            --gradient-bg: linear-gradient(135deg, #030712 0%, #111827 100%);
+        }
+
+        /*
+         * --- ПЕРЕМЕННЫЕ ПО НАСТРОЕНИЮ (data-mood) - 12 КОМБИНАЦИЙ ---
+         * Переопределяют цвет акцента (--color-primary-mood)
+         */
+
+        /* ==================================== PEACEFUL (Умиротворённый) ==================================== */
+        [data-mood="peaceful"][data-theme="morning"] { --color-primary-mood: #5eead4; --mood-color-hex: 5eead4; }
+        [data-mood="peaceful"][data-theme="day"] { --color-primary-mood: #0284c7; --mood-color-hex: 0284c7; }
+        [data-mood="peaceful"][data-theme="evening"] { --color-primary-mood: #d97706; --mood-color-hex: d97706; }
+        [data-mood="peaceful"][data-theme="night"] { --color-primary-mood: #1e40af; --mood-color-hex: 1e40af; }
+        [data-mood="peaceful"] {
+            --animation-type: breathing 8s ease-in-out infinite;
+            --shadow-style: 0 5px 15px rgba(0, 0, 0, var(--shadow-intensity));
+            --button-glow: 0 0 15px rgba(94, 234, 212, 0.3);
+        }
+
+        /* ==================================== ENERGETIC (Энергичный) ==================================== */
+        [data-mood="energetic"][data-theme="morning"] { --color-primary-mood: #F97316; --mood-color-hex: F97316; }
+        [data-mood="energetic"][data-theme="day"] { --color-primary-mood: #EF4444; --mood-color-hex: EF4444; }
+        [data-mood="energetic"][data-theme="evening"] { --color-primary-mood: #FACC15; --mood-color-hex: FACC15; }
+        [data-mood="energetic"][data-theme="night"] { --color-primary-mood: #E879F9; --mood-color-hex: E879F9; }
+        [data-mood="energetic"] {
+            --animation-type: pulse 1s infinite;
+            --shadow-style: 0 10px 20px -5px var(--color-primary-mood);
+            --button-glow: 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+
+        /* ==================================== MYSTERIOUS (Загадочный) ==================================== */
+        [data-mood="mysterious"][data-theme="morning"] { --color-primary-mood: #3B82F6; --mood-color-hex: 3B82F6; }
+        [data-mood="mysterious"][data-theme="day"] { --color-primary-mood: #7C3AED; --mood-color-hex: 7C3AED; }
+        [data-mood="mysterious"][data-theme="evening"] { --color-primary-mood: #D946EF; --mood-color-hex: D946EF; }
+        [data-mood="mysterious"][data-theme="night"] { --color-primary-mood: #06B6D4; --mood-color-hex: 06B6D4; }
+        [data-mood="mysterious"] {
+            --animation-type: neonGlow 3s ease-in-out infinite alternate;
+            --shadow-style: 0 0 10px var(--color-primary-mood);
+            --button-glow: 0 0 25px rgba(123, 97, 255, 0.5);
+        }
+
+        /*
+         * =========================================================
+         * 2. Общие Стили и Анимации
+         * =========================================================
+         */
+
+        .page-bg {
+            background: var(--gradient-bg);
+            color: var(--color-text);
+            min-height: 100vh;
+            transition: all var(--duration);
+        }
+
+        .mood-primary-text {
+            color: var(--color-primary-mood);
+            transition: color var(--duration);
+        }
+
+        .card-shadow {
+            box-shadow: var(--shadow-style);
+            background-color: var(--color-bg);
+            border: 1px solid var(--color-secondary);
+            transition: all var(--duration);
+            backdrop-filter: blur(10px);
+        }
+
+        .animated-element {
+            animation: var(--animation-type);
+        }
+
+        @keyframes breathing { 
+            0% { transform: scale(1); opacity: 1; } 
+            50% { transform: scale(1.005); opacity: 0.98; } 
+            100% { transform: scale(1); opacity: 1; } 
+        }
+        
+        @keyframes pulse { 
+            0%, 100% { transform: scale(1); } 
+            50% { transform: scale(1.03); } 
+        }
+        
+        @keyframes neonGlow { 
+            0% { 
+                text-shadow: 0 0 5px var(--color-primary-mood); 
+                box-shadow: 0 0 10px var(--color-primary-mood);
+            } 
+            100% { 
+                text-shadow: 0 0 15px var(--color-primary-mood), 0 0 30px var(--color-primary-mood); 
+                box-shadow: 0 0 20px var(--color-primary-mood), 0 0 40px var(--color-primary-mood);
+            } 
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes ripple {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(4); opacity: 0; }
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary-mood);
+            color: var(--color-bg);
+            transition: all var(--duration);
+            box-shadow: var(--button-glow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary:hover, .btn-primary:focus {
+            opacity: 0.9;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: var(--button-glow), 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+        
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+        }
+
+        .control-panel { 
+            background-color: var(--color-bg); 
+            border: 1px solid var(--color-secondary); 
+            backdrop-filter: blur(15px);
+        }
+        
+        .control-button {
+            transition: all 0.3s ease;
+        }
+        
+        .control-button.active {
+            background-color: var(--color-primary-mood) !important;
+            color: var(--color-bg) !important;
+            border-color: var(--color-primary-mood) !important;
+            font-weight: 600;
+            box-shadow: 0 0 15px var(--color-primary-mood);
+        }
+        
+        .control-button:hover:not(.active) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Галерея: Адаптивность и Сетка */
+        .gallery-grid {
+            display: grid;
+            gap: 24px;
+            grid-template-columns: 1fr;
+        }
+        
+        @media (min-width: 640px) { 
+            .gallery-grid { 
+                grid-template-columns: repeat(2, 1fr); 
+            } 
+        }
+        
+        @media (min-width: 1024px) { 
+            .gallery-grid { 
+                grid-template-columns: repeat(3, 1fr); 
+            } 
+        }
+
+        .gallery-image {
+            width: 100%;
+            height: 250px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px;
+            transition: all 0.8s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.25rem;
+            color: var(--color-text);
+            background-color: rgba(var(--color-secondary), 0.1);
+            border: 2px dashed var(--color-secondary);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .gallery-image:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .gallery-image[style*="background-image"] {
+            border: none;
+        }
+        
+        .placeholder-text {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            opacity: 0.8;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            z-index: 10;
+        }
+        
+        /* Анимации для секций */
+        .page-section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .page-section.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Стили для индикатора устройства */
+        .device-indicator {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: var(--color-primary-mood);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 1000;
+            display: none;
+        }
+        
+        /* Стили для прогресс-бара прокрутки */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: var(--color-primary-mood);
+            z-index: 9999;
+            transition: width 0.3s ease;
+        }
+        
+        /* Стили для уведомлений */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--color-primary-mood);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(150%);
+            transition: transform 0.5s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        /* Эффекты параллакса */
+        .parallax-layer {
+            will-change: transform;
+        }
+        
+        /* Эффект стеклянного морфизма */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .theme-night .glass-effect {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+    </style>
+</head>
+<body class="page-bg min-h-screen">
+
+    <!-- Прогресс-бар прокрутки -->
+    <div class="scroll-progress"></div>
+    
+    <!-- Индикатор устройства -->
+    <div class="device-indicator" id="deviceIndicator"></div>
+    
+    <!-- Уведомления -->
+    <div class="notification" id="notification">
+        <span id="notificationText"></span>
+    </div>
+
+    <!-- Заголовок и Элементы Управления -->
+    <header class="sticky top-0 z-10 p-4 shadow-lg flex justify-between items-center transition-all duration-[var(--duration)] glass-effect" style="background-color: rgba(var(--color-bg), 0.8);">
+        <div class="flex items-center">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary-mood)] to-purple-500 mr-3 animated-element"></div>
+            <h1 class="text-2xl font-black mood-primary-text">Flux Studio</h1>
+        </div>
+
+        <!-- Меню (Навигация) -->
+        <nav class="hidden md:flex space-x-6 text-sm font-medium">
+            <a href="#home" class="nav-link hover:text-[var(--color-primary-mood)] transition-all duration-300 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-[var(--color-primary-mood)] after:transition-all after:duration-300 hover:after:w-full" onclick="showSection('home')">Главная</a>
+            <a href="#about" class="nav-link hover:text-[var(--color-primary-mood)] transition-all duration-300 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-[var(--color-primary-mood)] after:transition-all after:duration-300 hover:after:w-full" onclick="showSection('about')">Концепция</a>
+            <a href="#gallery" class="nav-link hover:text-[var(--color-primary-mood)] transition-all duration-300 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-[var(--color-primary-mood)] after:transition-all after:duration-300 hover:after:w-full" onclick="showSection('gallery')">Галерея</a>
+            <a href="#contact" class="nav-link hover:text-[var(--color-primary-mood)] transition-all duration-300 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-[var(--color-primary-mood)] after:transition-all after:duration-300 hover:after:w-full" onclick="showSection('contact')">Контакты</a>
+        </nav>
+
+        <!-- Переключатель для Мобильного Меню -->
+        <button id="menu-toggle" class="md:hidden p-2 rounded-lg mood-primary-text focus:outline-none hover:bg-[var(--color-primary-mood)] hover:bg-opacity-10 transition-all duration-300">
+            <!-- Иконка гамбургера (SVG) -->
+            <svg class="w-6 h-6 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+        </button>
+    </header>
+
+    <!-- Мобильное Меню (Выпадающий список) -->
+    <div id="mobile-menu" class="hidden md:hidden absolute w-full bg-[var(--color-bg)] shadow-xl z-20 transition-all duration-300 glass-effect" style="border-top: 1px solid var(--color-secondary); transform: translateY(-100%);">
+        <div class="flex flex-col p-4 space-y-2">
+            <a href="#home" class="nav-link p-3 rounded-lg hover:bg-[var(--color-primary-mood)] hover:bg-opacity-10 transition-all duration-300 flex items-center" onclick="showSection('home'); closeMobileMenu();">
+                <i class="fas fa-home mr-3"></i> Главная
+            </a>
+            <a href="#about" class="nav-link p-3 rounded-lg hover:bg-[var(--color-primary-mood)] hover:bg-opacity-10 transition-all duration-300 flex items-center" onclick="showSection('about'); closeMobileMenu();">
+                <i class="fas fa-lightbulb mr-3"></i> Концепция
+            </a>
+            <a href="#gallery" class="nav-link p-3 rounded-lg hover:bg-[var(--color-primary-mood)] hover:bg-opacity-10 transition-all duration-300 flex items-center" onclick="showSection('gallery'); closeMobileMenu();">
+                <i class="fas fa-images mr-3"></i> Галерея
+            </a>
+            <a href="#contact" class="nav-link p-3 rounded-lg hover:bg-[var(--color-primary-mood)] hover:bg-opacity-10 transition-all duration-300 flex items-center" onclick="showSection('contact'); closeMobileMenu();">
+                <i class="fas fa-envelope mr-3"></i> Контакты
+            </a>
+        </div>
+    </div>
+
+
+    <!-- Основное Содержимое Страницы -->
+    <main class="container mx-auto p-4 md:p-8">
+
+        <!-- Секция Управления (Аккуратная панель) -->
+        <section class="mb-12 p-6 rounded-2xl control-panel shadow-2xl flex flex-col xl:flex-row xl:justify-between gap-6 card-shadow animated-element">
+
+            <!-- 1. Настройка Времени Суток -->
+            <div class="flex-1">
+                <h3 class="control-group-title text-lg font-bold mb-3 flex items-center">
+                    <!-- Иконка солнца -->
+                    <i class="fas fa-sun mr-2"></i>
+                    Время суток / Тема
+                </h3>
+                <div class="flex flex-wrap gap-2">
+                    <!-- При ручном нажатии передаем true для отключения авторежима -->
+                    <button class="control-button py-2 px-4 rounded-full text-sm border border-[var(--color-secondary)] hover:border-[var(--color-primary-mood)]" data-theme-switch="morning" onclick="setTheme('morning', true)">
+                        <i class="fas fa-sunrise mr-1"></i> Утро
+                    </button>
+                    <button class="control-button py-2 px-4 rounded-full text-sm border border-[var(--color-secondary)] hover:border-[var(--color-primary-mood)]" data-theme-switch="day" onclick="setTheme('day', true)">
+                        <i class="fas fa-sun mr-1"></i> День
+                    </button>
+                    <button class="control-button py-2 px-4 rounded-full text-sm border border-[var(--color-secondary)] hover:border-[var(--color-primary-mood)]" data-theme-switch="evening" onclick="setTheme('evening', true)">
+                        <i class="fas fa-sunset mr-1"></i> Вечер
+                    </button>
+                    <button class="control-button py-2 px-4 rounded-full text-sm border border-[var(--color-secondary)] hover:border-[var(--color-primary-mood)]" data-theme-switch="night" onclick="setTheme('night', true)">
+                        <i class="fas fa-moon-stars mr-1"></i> Ночь
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Автоматический режим -->
+            <div class="xl:w-60">
+                <h3 class="control-group-title text-lg font-bold mb-3 flex items-center">
+                    <!-- Иконка часов -->
+                    <i class="fas fa-clock mr-2"></i>
+                    Автоматизация
+                </h3>
+                <label for="auto-mode-toggle" class="flex items-center cursor-pointer">
+                    <div class="relative">
+                        <input type="checkbox" id="auto-mode-toggle" class="sr-only" onchange="toggleAutoMode(this.checked)">
+                        <div class="block bg-gray-600 w-14 h-8 rounded-full transition duration-300" id="auto-mode-track"></div>
+                        <div class="dot absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition duration-300" id="auto-mode-dot"></div>
+                    </div>
+                    <div class="ml-3 font-medium text-sm" id="auto-mode-label">
+                        Включить Авто-Режим
+                    </div>
+                </label>
+            </div>
+
+            <!-- 3. Настройка Настроения (Характер) -->
+            <div class="flex-1">
+                <h3 class="control-group-title text-lg font-bold mb-3 flex items-center">
+                    <!-- Иконка сердца -->
+                    <i class="fas fa-heart mr-2"></i>
+                    Характер / Настроение
+                </h3>
+                <div class="flex flex-wrap gap-2">
+                    <button class="control-button py-2 px-4 rounded-full text-sm border border-[var(--color-secondary)] hover:border-[var(--color-primary-mood)]" data-mood-switch="peaceful" onclick="setMood('peaceful')">
+                        <i class="fas fa-spa mr-1"></i> Умиротворённый
+                    </button>
+                    <button class="control-button py-2 px-4 rounded-full text-sm border border-[var(--color-secondary)] hover:border-[var(--color-primary-mood)]" data-mood-switch="energetic" onclick="setMood('energetic')">
+                        <i class="fas fa-bolt mr-1"></i> Энергичный
+                    </button>
+                    <button class="control-button py-2 px-4 rounded-full text-sm border border-[var(--color-secondary)] hover:border-[var(--color-primary-mood)]" data-mood-switch="mysterious" onclick="setMood('mysterious')">
+                        <i class="fas fa-moon mr-1"></i> Загадочный
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Индикатор текущего состояния -->
+        <div class="mb-8 p-4 rounded-xl card-shadow flex items-center justify-between">
+            <div>
+                <h3 class="text-lg font-bold mb-1">Текущее состояние:</h3>
+                <p class="text-sm opacity-80">
+                    <span id="currentThemeDisplay">День</span> • 
+                    <span id="currentMoodDisplay">Умиротворённый</span> • 
+                    <span id="currentDeviceDisplay">Десктоп</span>
+                </p>
+            </div>
+            <div class="text-right">
+                <p class="text-sm opacity-80" id="currentTimeDisplay">12:00:00</p>
+                <p class="text-xs opacity-60" id="currentDateDisplay">1 января 2023</p>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 4 СМЫСЛОВЫЕ СЕКЦИИ (Симуляция Многостраничности) -->
+        <!-- ========================================================= -->
+
+        <!-- 1. ГЛАВНАЯ СЕКЦИЯ (index.html) -->
+        <section id="home" data-page="home" class="page-section active scroll-reveal">
+            <h2 class="text-5xl md:text-7xl font-extrabold mb-6 mood-primary-text animated-element">Flux Studio.</h2>
+            <p class="text-2xl mb-8">Мы создаем бренды, которые не просто выглядят, а <span class="mood-primary-text font-bold">чувствуют</span> мир вокруг. Дизайн, адаптирующийся под время, устройство и настроение.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Контент, который меняется сильнее всего -->
+                <div class="md:col-span-2 p-6 rounded-xl card-shadow hover:scale-[1.01] transition-transform duration-300">
+                    <h3 class="text-3xl font-bold mb-4 mood-primary-text" id="time-concept-title">Концепция: Дизайн Завтрака</h3>
+                    <p class="mb-6" id="time-concept-text">
+                        Утро - время для свежих идей. Наш подход легок, чист и вдохновлен новыми начинаниями.
+                        На мобильных устройствах мы фокусируемся на ключевом сообщении, чтобы не перегружать пользователя в начале дня.
+                    </p>
+                    <button class="btn-primary py-3 px-6 rounded-lg text-lg font-semibold" id="startProjectBtn">Начать проект</button>
+                </div>
+
+                <!-- Блок только для Десктопа (Устройство-зависимый контент) -->
+                <div class="p-6 rounded-xl card-shadow hidden md:block hover:scale-[1.01] transition-transform duration-300">
+                    <div class="w-16 h-16 rounded-full bg-[var(--color-primary-mood)] bg-opacity-20 flex items-center justify-center mb-4 mx-auto">
+                        <i class="fas fa-desktop text-2xl mood-primary-text"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-center">Осознание Устройства</h3>
+                    <p class="text-sm opacity-80 text-center">
+                        Этот блок видим только на больших экранах, демонстрируя расширенный интерфейс.
+                        На мобильных устройствах интерфейс максимально минималистичен.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Интерактивные элементы -->
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-6 rounded-xl card-shadow hover:scale-[1.02] transition-all duration-300">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-primary-mood)] to-blue-500 flex items-center justify-center mb-4">
+                        <i class="fas fa-palette text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Динамические цвета</h3>
+                    <p class="text-sm opacity-80">Цвета меняются в зависимости от времени суток и настроения</p>
+                </div>
+                <div class="p-6 rounded-xl card-shadow hover:scale-[1.02] transition-all duration-300">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-primary-mood)] to-purple-500 flex items-center justify-center mb-4">
+                        <i class="fas fa-mobile-alt text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Адаптивный дизайн</h3>
+                    <p class="text-sm opacity-80">Оптимальный интерфейс для всех устройств</p>
+                </div>
+                <div class="p-6 rounded-xl card-shadow hover:scale-[1.02] transition-all duration-300">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-primary-mood)] to-pink-500 flex items-center justify-center mb-4">
+                        <i class="fas fa-heart text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Персонализация</h3>
+                    <p class="text-sm opacity-80">Настройте сайт под свое настроение</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. СЕКЦИЯ КОНЦЕПЦИЯ (about.html) -->
+        <section id="about" data-page="about" class="page-section hidden scroll-reveal">
+            <h2 class="text-5xl md:text-6xl font-extrabold mb-6 primary-text text-[var(--color-primary)] transition-colors duration-[var(--duration)]">О Нашей "Живой" Концепции</h2>
+            <p class="text-xl mb-8 opacity-90">Flux Studio — это симбиоз эстетики и технологии. Наша цель — создать не статический сайт, а цифровой организм.</p>
+
+            <div class="gallery-grid">
+                <div class="p-6 rounded-xl card-shadow hover:scale-[1.02] transition-all duration-300">
+                    <div class="w-14 h-14 rounded-full bg-[var(--color-primary-mood)] bg-opacity-20 flex items-center justify-center mb-4">
+                        <i class="fas fa-clock text-2xl mood-primary-text"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3 mood-primary-text">Реакция на Время</h3>
+                    <p class="text-sm opacity-80">Сайт меняет палитру, шрифты и контент в зависимости от времени суток: от яркого синего днём до глубокого неонового ночью. Это создает ощущение ритма и жизни.</p>
+                </div>
+                <div class="p-6 rounded-xl card-shadow hover:scale-[1.02] transition-all duration-300">
+                    <div class="w-14 h-14 rounded-full bg-[var(--color-primary-mood)] bg-opacity-20 flex items-center justify-center mb-4">
+                        <i class="fas fa-heart text-2xl mood-primary-text"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3 mood-primary-text">Характер и Настроение</h3>
+                    <p class="text-sm opacity-80">Выбор настроения переопределяет акцентный цвет и стиль анимаций, создавая три совершенно разные атмосферы: Пастельную, Драйвовую или Неоновую.</p>
+                </div>
+                <div class="p-6 rounded-xl card-shadow hover:scale-[1.02] transition-all duration-300">
+                    <div class="w-14 h-14 rounded-full bg-[var(--color-primary-mood)] bg-opacity-20 flex items-center justify-center mb-4">
+                        <i class="fas fa-globe text-2xl mood-primary-text"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3 mood-primary-text">Кроссбраузерность</h3>
+                    <p class="text-sm opacity-80">Все стили основаны на CSS Variables, Flexbox и Grid, что гарантирует корректное отображение во всех современных браузерах (Chrome, Firefox, Safari).</p>
+                </div>
+            </div>
+            
+            <!-- Демонстрация анимаций -->
+            <div class="mt-12 p-8 rounded-xl card-shadow">
+                <h3 class="text-2xl font-bold mb-6 text-center">Демонстрация анимаций настроения</h3>
+                <div class="flex flex-wrap justify-center gap-8">
+                    <div class="text-center">
+                        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-cyan-400 to-teal-300 mx-auto mb-3 animated-element" style="animation: breathing 8s ease-in-out infinite;"></div>
+                        <p class="font-medium">Умиротворённый</p>
+                        <p class="text-sm opacity-70">Плавное дыхание</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-red-400 to-orange-300 mx-auto mb-3 animated-element" style="animation: pulse 1s infinite;"></div>
+                        <p class="font-medium">Энергичный</p>
+                        <p class="text-sm opacity-70">Быстрая пульсация</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-purple-400 to-blue-300 mx-auto mb-3 animated-element" style="animation: neonGlow 3s ease-in-out infinite alternate;"></div>
+                        <p class="font-medium">Загадочный</p>
+                        <p class="text-sm opacity-70">Неоновое свечение</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. СЕКЦИЯ ГАЛЕРЕЯ (gallery.html) - Динамическая секция -->
+        <section id="gallery" data-page="gallery" class="page-section hidden scroll-reveal">
+            <h2 class="text-5xl md:text-6xl font-extrabold mb-6 mood-primary-text">Атмосферная Галерея</h2>
+            <p class="text-xl mb-8 opacity-90">Визуализация, отражающая стиль и настроение в зависимости от времени суток.</p>
+
+            <div class="mb-8 flex justify-center space-x-4">
+                <button class="px-4 py-2 rounded-lg bg-[var(--color-primary-mood)] bg-opacity-10 text-[var(--color-primary-mood)] font-medium" onclick="refreshGallery()">
+                    <i class="fas fa-sync-alt mr-2"></i> Обновить галерею
+                </button>
+                <button class="px-4 py-2 rounded-lg border border-[var(--color-secondary)] hover:border-[var(--color-primary-mood)] transition-colors duration-300" onclick="toggleGalleryMode()">
+                    <i class="fas fa-th-large mr-2"></i> Переключить вид
+                </button>
+            </div>
+
+            <div class="gallery-grid" id="dynamic-gallery">
+                <!-- Элементы галереи для демонстрации адаптивности -->
+                <div class="p-4 rounded-xl card-shadow hover:scale-[1.02] transition-all duration-300">
+                    <div class="gallery-image" data-gallery-id="Утро" onclick="openImageModal('Утро')">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                            <span class="text-white font-medium">Нажмите для увеличения</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mt-3 text-[var(--color-primary)]">Утренний Свет</h3>
+                    <p class="text-sm opacity-70">Свежесть и минимализм. Мягкие, ненавязчивые тона для начала дня.</p>
+                </div>
+                <div class="p-4 rounded-xl card-shadow hover:scale-[1.02] transition-all duration-300">
+                    <div class="gallery-image" data-gallery-id="День" onclick="openImageModal('День')">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                            <span class="text-white font-medium">Нажмите для увеличения</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mt-3 text-[var(--color-primary)]">Активный Фокус</h3>
+                    <p class="text-sm opacity-70">Яркие цвета и высокая контрастность для максимального внимания и эффективности.</p>
+                </div>
+                <div class="p-4 rounded-xl card-shadow hover:scale-[1.02] transition-all duration-300">
+                    <div class="gallery-image" data-gallery-id="Вечер" onclick="openImageModal('Вечер')">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                            <span class="text-white font-medium">Нажмите для увеличения</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mt-3 text-[var(--color-primary)]">Теплый Релакс</h3>
+                    <p class="text-sm opacity-70">Глубокие тона, золотистые акценты. Идеально для спокойного чтения и рефлексии.</p>
+                </div>
+                <!-- Дополнительный блок для ПК -->
+                <div class="p-4 rounded-xl card-shadow hidden lg:block hover:scale-[1.02] transition-all duration-300">
+                    <div class="gallery-image" data-gallery-id="Ночь" onclick="openImageModal('Ночь')">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                            <span class="text-white font-medium">Нажмите для увеличения</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mt-3 text-[var(--color-primary)]">Ночная Тайна</h3>
+                    <p class="text-sm opacity-70">Темные фоны и светящиеся акценты для создания атмосферы ночного города.</p>
+                </div>
+            </div>
+            
+            <!-- Модальное окно для изображений -->
+            <div id="imageModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+                <div class="bg-[var(--color-bg)] rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+                    <div class="p-4 border-b border-[var(--color-secondary)] flex justify-between items-center">
+                        <h3 class="text-xl font-bold mood-primary-text" id="modalImageTitle"></h3>
+                        <button onclick="closeImageModal()" class="p-2 hover:bg-[var(--color-secondary)] hover:bg-opacity-20 rounded-lg transition-colors duration-300">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <div class="w-full h-64 md:h-96 rounded-lg mb-4" id="modalImageContent" style="background-size: cover; background-position: center;"></div>
+                        <p class="text-center text-sm opacity-80" id="modalImageDescription"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. СЕКЦИЯ КОНТАКТЫ (contact.html) -->
+        <section id="contact" data-page="contact" class="page-section hidden scroll-reveal">
+            <h2 class="text-5xl md:text-6xl font-extrabold mb-6 primary-text text-[var(--color-primary)] transition-colors duration-[var(--duration)]">Начните свой "Живой" Проект</h2>
+            <p class="text-xl mb-8 opacity-90">Свяжитесь с нами, и мы подберем атмосферу для вашего бренда.</p>
+
+            <div class="max-w-xl mx-auto p-8 rounded-xl card-shadow hover:scale-[1.01] transition-all duration-300">
+                <form onsubmit="handleFormSubmit(event)">
+                    <div class="mb-6">
+                        <label for="name" class="block text-sm font-medium mb-2">Ваше Имя</label>
+                        <input type="text" id="name" name="name" class="w-full p-4 rounded-lg border-2 border-gray-300 focus:border-[var(--color-primary-mood)] bg-[var(--color-bg)] transition-colors duration-300 focus:ring-2 focus:ring-[var(--color-primary-mood)] focus:ring-opacity-30" required placeholder="Введите ваше имя">
+                    </div>
+                    <div class="mb-6">
+                        <label for="email" class="block text-sm font-medium mb-2">Email</label>
+                        <input type="email" id="email" name="email" class="w-full p-4 rounded-lg border-2 border-gray-300 focus:border-[var(--color-primary-mood)] bg-[var(--color-bg)] transition-colors duration-300 focus:ring-2 focus:ring-[var(--color-primary-mood)] focus:ring-opacity-30" required placeholder="example@email.com">
+                    </div>
+                    <div class="mb-8">
+                        <label for="message" class="block text-sm font-medium mb-2">Сообщение</label>
+                        <textarea id="message" name="message" rows="5" class="w-full p-4 rounded-lg border-2 border-gray-300 focus:border-[var(--color-primary-mood)] bg-[var(--color-bg)] transition-colors duration-300 focus:ring-2 focus:ring-[var(--color-primary-mood)] focus:ring-opacity-30" required placeholder="Расскажите о вашем проекте..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-4 rounded-lg font-bold text-lg relative overflow-hidden">
+                        <span class="relative z-10">Отправить Запрос</span>
+                    </button>
+                </form>
+
+                <!-- Сообщение об успехе (замена alert()) -->
+                <div id="status-message" class="mt-6 p-4 rounded-lg hidden text-center" style="background-color: var(--color-primary-mood); color: var(--color-bg); transition: all var(--duration);">
+                    <i class="fas fa-check-circle mr-2"></i> Спасибо! Ваше сообщение отправлено. Мы скоро свяжемся с вами.
+                </div>
+                
+                <!-- Контактная информация -->
+                <div class="mt-12 pt-8 border-t border-[var(--color-secondary)]">
+                    <h3 class="text-xl font-bold mb-4 text-center">Другие способы связи</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="text-center p-4 rounded-xl bg-[var(--color-primary-mood)] bg-opacity-5">
+                            <i class="fas fa-phone text-2xl mood-primary-text mb-3"></i>
+                            <p class="font-medium">Телефон</p>
+                            <p class="text-sm opacity-80">+7 (999) 123-45-67</p>
+                        </div>
+                        <div class="text-center p-4 rounded-xl bg-[var(--color-primary-mood)] bg-opacity-5">
+                            <i class="fas fa-envelope text-2xl mood-primary-text mb-3"></i>
+                            <p class="font-medium">Email</p>
+                            <p class="text-sm opacity-80">hello@fluxstudio.ru</p>
+                        </div>
+                        <div class="text-center p-4 rounded-xl bg-[var(--color-primary-mood)] bg-opacity-5">
+                            <i class="fas fa-map-marker-alt text-2xl mood-primary-text mb-3"></i>
+                            <p class="font-medium">Адрес</p>
+                            <p class="text-sm opacity-80">Москва, ул. Цифровая, 42</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-12 p-8 text-center text-sm opacity-60 border-t border-[var(--color-secondary)]">
+        <div class="mb-4">
+            <div class="flex justify-center space-x-6 mb-4">
+                <a href="#" class="hover:text-[var(--color-primary-mood)] transition-colors duration-300"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="hover:text-[var(--color-primary-mood)] transition-colors duration-300"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="hover:text-[var(--color-primary-mood)] transition-colors duration-300"><i class="fab fa-dribbble"></i></a>
+                <a href="#" class="hover:text-[var(--color-primary-mood)] transition-colors duration-300"><i class="fab fa-behance"></i></a>
+            </div>
+            <p>&copy; 2025 Flux Studio. Адаптивный дизайн, разработанный с Grid, Flexbox и CSS Variables.</p>
+        </div>
+        <p class="text-xs opacity-50">Текущая тема: <span id="footerTheme">День</span> • Настроение: <span id="footerMood">Умиротворённый</span> • Устройство: <span id="footerDevice">Десктоп</span></p>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT ДЛЯ ИНТЕРАКТИВА И АДАПТИВНОЙ ЛОГИКИ -->
+    <!-- ========================================================= -->
+    <script>
+        // Элементы DOM
+        const html = document.documentElement;
+        const timeConceptTitle = document.getElementById('time-concept-title');
+        const timeConceptText = document.getElementById('time-concept-text');
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const statusMessage = document.getElementById('status-message');
+        const autoModeToggle = document.getElementById('auto-mode-toggle');
+        const autoModeLabel = document.getElementById('auto-mode-label');
+        const autoModeTrack = document.getElementById('auto-mode-track');
+        const autoModeDot = document.getElementById('auto-mode-dot');
+        const deviceIndicator = document.getElementById('deviceIndicator');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+        const scrollProgress = document.querySelector('.scroll-progress');
+        const startProjectBtn = document.getElementById('startProjectBtn');
+        const imageModal = document.getElementById('imageModal');
+        const modalImageTitle = document.getElementById('modalImageTitle');
+        const modalImageContent = document.getElementById('modalImageContent');
+        const modalImageDescription = document.getElementById('modalImageDescription');
+
+        // Тексты для уведомлений
+        const notificationMessages = {
+            themeChange: "Тема изменена",
+            moodChange: "Настроение изменено",
+            autoModeOn: "Авторежим включен",
+            autoModeOff: "Авторежим выключен",
+            formSuccess: "Сообщение отправлено",
+            galleryRefreshed: "Галерея обновлена"
+        };
+
+        // Конфигурация тем (Время суток)
+        const themeConfigs = {
+            morning: { 
+                key: "morning", 
+                start: 6, 
+                end: 12, 
+                themeName: "Утро", 
+                text: "Утро - время для свежих идей. Наш подход легок, чист и вдохновлен новыми начинаниями. " 
+            },
+            day: { 
+                key: "day", 
+                start: 12, 
+                end: 18, 
+                themeName: "День", 
+                text: "День - время максимальной энергии и реализации. Наш контент насыщен, а элементы активны и выделены. " 
+            },
+            evening: { 
+                key: "evening", 
+                start: 18, 
+                end: 22, 
+                themeName: "Вечер", 
+                text: "Вечер - время для рефлексии и теплых идей. Мы используем мягкий контраст и приглушенные, но глубокие цвета. " 
+            },
+            night: { 
+                key: "night", 
+                start: 22, 
+                end: 6, 
+                themeName: "Ночь", 
+                text: "Ночь - время тайн и креатива. Темный фон, неоновые акценты и легкое свечение текста создают загадочную атмосферу. " 
+            }
+        };
+
+        // Конфигурация настроения (Характер)
+        const moodConfigs = {
+            peaceful: { 
+                modifier: "Умиротворённый", 
+                concept: "Стиль: Мягкие, пастельные тона и плавные переходы. Контент фокусируется на стабильности и комфорте.",
+                icon: "fas fa-spa"
+            },
+            energetic: { 
+                modifier: "Энергичный", 
+                concept: "Стиль: Высокий контраст, яркие цвета и динамичные анимации. Контент призывает к действию и скорости.",
+                icon: "fas fa-bolt"
+            },
+            mysterious: { 
+                modifier: "Загадочный", 
+                concept: "Стиль: Неоновые акценты и глубокие тени. Контент фокусируется на инновациях и экклюзивности.",
+                icon: "fas fa-moon"
+            }
+        };
+
+        // Настройки API для генерации изображений (Imagen 4.0)
+        const apiKey = ""; 
+        const imageApiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+        const isApiActive = apiKey && apiKey.length > 0; // Флаг для проверки активности API
+
+        //
+        // 1. ЛОГИКА АДАПТАЦИИ ПО ВРЕМЕНИ СУТОК
+        //
+
+        let autoThemeTimeout;
+        let isAutoMode = true; // Начальное состояние
+        let galleryMode = 'grid'; // grid или masonry
+
+        /**
+         * Показывает уведомление
+         */
+        function showNotification(message, type = 'info') {
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        /**
+         * Создает эффект ripple на кнопках
+         */
+        function createRipple(event) {
+            const button = event.currentTarget;
+            const circle = document.createElement("span");
+            const diameter = Math.max(button.clientWidth, button.clientHeight);
+            const radius = diameter / 2;
+            
+            circle.style.width = circle.style.height = `${diameter}px`;
+            circle.style.left = `${event.clientX - button.getBoundingClientRect().left - radius}px`;
+            circle.style.top = `${event.clientY - button.getBoundingClientRect().top - radius}px`;
+            circle.classList.add("ripple");
+            
+            const ripple = button.getElementsByClassName("ripple")[0];
+            
+            if (ripple) {
+                ripple.remove();
+            }
+            
+            button.appendChild(circle);
+        }
+
+        /**
+         * Определяет тип устройства
+         */
+        function getDeviceType() {
+            const width = window.innerWidth;
+            if (width < 640) return 'Мобильный';
+            if (width < 1024) return 'Планшет';
+            return 'Десктоп';
+        }
+
+        /**
+         * Обновляет отображение устройства
+         */
+        function updateDeviceDisplay() {
+            const deviceType = getDeviceType();
+            document.getElementById('currentDeviceDisplay').textContent = deviceType;
+            document.getElementById('footerDevice').textContent = deviceType;
+            
+            // Показываем индикатор на 3 секунды при изменении размера
+            if (deviceIndicator.textContent !== deviceType) {
+                deviceIndicator.textContent = deviceType;
+                deviceIndicator.style.display = 'block';
+                setTimeout(() => {
+                    deviceIndicator.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        /**
+         * Обновляет текущее время
+         */
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('ru-RU', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            const dateString = now.toLocaleDateString('ru-RU', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            document.getElementById('currentTimeDisplay').textContent = timeString;
+            document.getElementById('currentDateDisplay').textContent = dateString;
+        }
+
+        /**
+         * Обновляет прогресс-бар прокрутки
+         */
+        function updateScrollProgress() {
+            const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (window.scrollY / windowHeight) * 100;
+            scrollProgress.style.width = scrolled + '%';
+        }
+
+        /**
+         * Устанавливает тему и обновляет контент
+         */
+        function setTheme(themeName, isManual = false) {
+            const currentMood = html.getAttribute('data-mood');
+            html.setAttribute('data-theme', themeName);
+            
+            updateActiveControls('theme', themeName);
+            
+            // Обновляем отображение темы
+            document.getElementById('currentThemeDisplay').textContent = themeConfigs[themeName].themeName;
+            document.getElementById('footerTheme').textContent = themeConfigs[themeName].themeName;
+            
+            // Если была ручная установка, и авторежим был включен, отключаем его
+            if (isManual && isAutoMode) {
+                toggleAutoMode(false, false);
+                showNotification(notificationMessages.autoModeOff, 'warning');
+            }
+            
+            // Показываем уведомление
+            if (isManual) {
+                showNotification(`${notificationMessages.themeChange}: ${themeConfigs[themeName].themeName}`, 'success');
+            }
+
+            // Обновляем контент и галерею
+            updateMainContent(themeName, currentMood);
+            loadGalleryImages();
+        }
+
+        /**
+         * Определяет текущую тему на основе системного времени
+         */
+        function getThemeByTime() {
+            const hour = new Date().getHours();
+            if (hour >= themeConfigs.morning.start && hour < themeConfigs.morning.end) return 'morning';
+            if (hour >= themeConfigs.day.start && hour < themeConfigs.day.end) return 'day';
+            if (hour >= themeConfigs.evening.start && hour < themeConfigs.evening.end) return 'evening';
+            return 'night';
+        }
+
+        /**
+         * Устанавливает таймер для автоматического обновления темы при смене часа
+         */
+        function scheduleAutoThemeUpdate() {
+            clearTimeout(autoThemeTimeout);
+            if (!isAutoMode) return;
+
+            const now = new Date();
+            const currentHour = now.getHours();
+            
+            let nextChangeHour = 24;
+            let themeFound = false;
+            for (const theme in themeConfigs) {
+                const start = themeConfigs[theme].start;
+                // Ищем ближайший следующий час смены темы
+                if (start > currentHour) {
+                    nextChangeHour = Math.min(nextChangeHour, start);
+                    themeFound = true;
+                }
+            }
+            // Если следующая смена - завтрашнее утро
+            if (!themeFound) nextChangeHour = themeConfigs.morning.start;
+
+            const nextChangeTime = new Date(now);
+            nextChangeTime.setDate(now.getDate() + (nextChangeHour <= currentHour ? 1 : 0));
+            nextChangeTime.setHours(nextChangeHour, 0, 5, 0); // Устанавливаем на начало часа + 5 секунд
+            
+            const delay = nextChangeTime.getTime() - now.getTime();
+
+            if (delay > 0) {
+                 autoThemeTimeout = setTimeout(() => {
+                    setTheme(getThemeByTime(), false);
+                    scheduleAutoThemeUpdate();
+                }, delay);
+            }
+        }
+        
+        /**
+         * Включает или выключает автоматический режим выбора времени суток
+         */
+        function toggleAutoMode(shouldEnable, updateDOM = true) {
+            isAutoMode = shouldEnable;
+            localStorage.setItem('isAutoMode', shouldEnable);
+            
+            if (updateDOM) {
+                autoModeToggle.checked = shouldEnable;
+            }
+
+            if (shouldEnable) {
+                autoModeLabel.textContent = 'Авто-Режим Включен';
+                autoModeDot.classList.remove('left-1', 'bg-gray-400');
+                autoModeDot.classList.add('translate-x-full', 'bg-green-500');
+                autoModeTrack.classList.remove('bg-gray-600');
+                autoModeTrack.classList.add('bg-green-400');
+                
+                // Показываем уведомление
+                showNotification(notificationMessages.autoModeOn, 'success');
+                
+                // Переходим к текущему времени и планируем следующее обновление
+                setTheme(getThemeByTime(), false);
+                scheduleAutoThemeUpdate();
+            } else {
+                autoModeLabel.textContent = 'Авто-Режим Выключен';
+                autoModeDot.classList.remove('translate-x-full', 'bg-green-500');
+                autoModeDot.classList.add('left-1', 'bg-gray-400');
+                autoModeTrack.classList.remove('bg-green-400');
+                autoModeTrack.classList.add('bg-gray-600');
+                clearTimeout(autoThemeTimeout);
+                
+                // Показываем уведомление
+                showNotification(notificationMessages.autoModeOff, 'warning');
+            }
+        }
+
+
+        //
+        // 2. ЛОГИКА АДАПТАЦИИ ПО НАСТРОЕНИЮ (ХАРАКТЕР)
+        //
+
+        /**
+         * Устанавливает настроение сайта и сохраняет его
+         */
+        function setMood(moodName) {
+            const currentTheme = html.getAttribute('data-theme');
+            html.setAttribute('data-mood', moodName);
+            localStorage.setItem('currentMood', moodName);
+            updateActiveControls('mood', moodName);
+            
+            // Обновляем отображение настроения
+            document.getElementById('currentMoodDisplay').textContent = moodConfigs[moodName].modifier;
+            document.getElementById('footerMood').textContent = moodConfigs[moodName].modifier;
+            
+            // Показываем уведомление
+            showNotification(`${notificationMessages.moodChange}: ${moodConfigs[moodName].modifier}`, 'success');
+            
+            // Обновляем контент и галерею
+            updateMainContent(currentTheme, moodName);
+            loadGalleryImages();
+        }
+
+        //
+        // 3. ЛОГИКА ДИНАМИЧЕСКОГО КОНТЕНТА
+        //
+        
+        /**
+         * Обновляет заголовок и текст на главной секции, объединяя тему и настроение.
+         */
+        function updateMainContent(themeName, moodName) {
+            const themeConfig = themeConfigs[themeName];
+            const moodConfig = moodConfigs[moodName];
+            
+            if (timeConceptTitle && timeConceptText) {
+                // Комбинированный заголовок: [Тема] ([Настроение]): Концепция
+                timeConceptTitle.textContent = `${themeConfig.themeName} (${moodConfig.modifier}): Адаптивная Концепция`;
+                
+                // Комбинированный текст: Описание темы + Стиль настроения
+                timeConceptText.textContent = `${themeConfig.text} ${moodConfig.concept}`;
+            }
+        }
+        
+        // Вспомогательная функция для ретраев с экспоненциальной задержкой
+        async function fetchWithRetry(url, options, retries = 3) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(`HTTP error! status: ${response.status} - ${errorText}`);
+                    }
+                    return response;
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    const delay = Math.pow(2, i) * 1000 + Math.random() * 500;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        // Текстовые промпты для генерации ИИ-изображений (основа) - теперь только для плейсхолдера
+        const imageTexts = {
+            morning: "Утренний Свет и Свежесть",
+            day: "Дневной Акцент и Фокус",
+            evening: "Вечерний Релакс и Тепло",
+            night: "Ночная Тайна и Неон"
+        };
+        
+        /**
+         * Генерирует URL для тематического плейсхолдера
+         */
+        function getPlaceholderUrl(themeName, moodName) {
+            const width = 600;
+            const height = 400;
+            const themeColor = getComputedStyle(html).getPropertyValue('--color-bg').trim().replace('#', '');
+            const moodColor = getComputedStyle(html).getPropertyValue('--color-primary-mood').trim().replace('#', '');
+            const textColor = getComputedStyle(html).getPropertyValue('--color-text').trim().replace('#', '');
+            
+            // Используем moodColor для фона заглушки и textColor для текста, если фон светлый,
+            // или moodColor для текста, если фон темный.
+            const bgColor = themeName === 'day' || themeName === 'morning' ? themeColor : moodColor;
+            const fgColor = themeName === 'day' || themeName === 'morning' ? moodColor : textColor;
+
+            const text = imageTexts[themeName].replace(' ', '%20');
+            // placehold.co/600x400/5eead4/172554?text=Утро+Светлое
+            return `https://placehold.co/${width}x${height}/${bgColor}/${fgColor}?text=${text}`;
+        }
+        
+        /**
+         * Генерирует и загружает изображение в конкретный элемент галереи
+         */
+        async function generateGalleryImage(el, themeName, moodName) {
+            el.innerHTML = `<span class="mood-primary-text animate-pulse">Загрузка изображения...</span>`;
+            el.style.backgroundImage = 'none';
+
+            if (!isApiActive) {
+                // *** РЕЖИМ ПЛЕЙСХОЛДЕРОВ ***
+                const imageUrl = getPlaceholderUrl(themeName, moodName);
+                
+                // Создаем элемент Image, чтобы убедиться, что он загружен до применения к фону
+                const img = new Image();
+                img.onload = () => {
+                    el.style.backgroundImage = `url('${imageUrl}')`;
+                    el.innerHTML = `<span class="placeholder-text">Тема: ${themeConfigs[themeName].themeName} | Настроение: ${moodConfigs[moodName].modifier}</span>`;
+                };
+                img.onerror = () => {
+                    el.innerHTML = `<span class="text-red-500 text-sm">Ошибка загрузки плейсхолдера.</span>`;
+                };
+                img.src = imageUrl;
+                
+                return;
+            }
+
+            // *** РЕЖИМ LIVE API (Для среды Canvas) ***
+            
+            // Текстовые промпты для генерации ИИ-изображений (основа)
+            const liveImagePrompts = {
+                morning: "Breathtaking beautiful sunrise over a jagged mountain range, golden hour light, cinematic fantasy style, clean digital art.",
+                day: "A vast field with beautiful, vibrant wildflowers under a bright blue sky, detailed and high-contrast photograph.",
+                evening: "Dramatic sunset on a calm ocean shore with soft waves, warm orange and purple reflections on the water, high-resolution photo.",
+                night: "Night city skyline with glowing skyscrapers, rain on the streets reflecting bright neon and deep purple lights, cyberpunk style."
+            };
+
+            const basePrompt = liveImagePrompts[themeName];
+            
+            // 1. Создание промпта: Комбинируем базовое описание (Тема) со стилем (Настроение)
+            let moodModifier;
+            if (moodName === 'peaceful') {
+                moodModifier = 'soft focus, pastel tones, tranquil, muted colors';
+            } else if (moodName === 'energetic') {
+                moodModifier = 'high energy, dramatic lighting, sharp detail, high contrast';
+            } else { // mysterious
+                moodModifier = 'neon glow, mysterious, cinematic, deep shadows';
+            }
+            
+            const finalPrompt = `${basePrompt}, Style: ${moodModifier}. Aspect Ratio 16:9, digital painting, 4K, beautiful.`;
+            
+            try {
+                // 2. Отправка запроса на генерацию (модель Imagen 4.0)
+                const payload = {
+                    instances: [{ prompt: finalPrompt }],
+                    parameters: { "sampleCount": 1, "outputMimeType": "image/jpeg" }
+                };
+
+                const response = await fetchWithRetry(imageApiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                // 3. Получение Base64 данных изображения из ответа API
+                const base64Data = result?.predictions?.[0]?.bytesBase64Encoded;
+                
+                if (base64Data) {
+                    // 4. Отображение изображения
+                    const imageUrl = `data:image/jpeg;base64,${base64Data}`;
+                    el.style.backgroundImage = `url('${imageUrl}')`;
+                    el.innerHTML = `<span class="placeholder-text">Тема: ${themeConfigs[themeName].themeName} | Настроение: ${moodConfigs[moodName].modifier} (LIVE AI)</span>`;
+                } else {
+                    el.innerHTML = `<span class="text-red-500 text-sm">Ошибка генерации: нет данных.</span>`;
+                    el.style.backgroundImage = 'none';
+                }
+
+            } catch (error) {
+                console.error("Image generation failed (Live API):", error);
+                el.innerHTML = `<span class="text-red-500 text-sm">Ошибка API.</span>`;
+                el.style.backgroundImage = 'none';
+            }
+        }
+
+
+        /**
+         * Запускает асинхронную загрузку изображений для всех элементов галереи
+         */
+        function loadGalleryImages() {
+            const currentMood = html.getAttribute('data-mood');
+            const currentTheme = html.getAttribute('data-theme');
+            
+            // Создаем обратную карту для быстрого поиска ключа по русскому названию темы
+            const themeKeyMap = Object.values(themeConfigs).reduce((acc, curr) => {
+                acc[curr.themeName] = curr.key;
+                return acc;
+            }, {});
+
+            document.querySelectorAll('.gallery-image').forEach(el => {
+                const themeTitleRus = el.getAttribute('data-gallery-id');
+                const targetThemeKey = themeKeyMap[themeTitleRus];
+                
+                if (targetThemeKey) {
+                    // Запускаем асинхронную генерацию или загрузку плейсхолдера
+                    generateGalleryImage(el, targetThemeKey, currentMood);
+                } else {
+                    // Если тема не найдена, используем текущую тему
+                    generateGalleryImage(el, currentTheme, currentMood);
+                }
+            });
+        }
+        
+        /**
+         * Обновляет галерею
+         */
+        function refreshGallery() {
+            loadGalleryImages();
+            showNotification(notificationMessages.galleryRefreshed, 'success');
+        }
+        
+        /**
+         * Переключает режим отображения галереи
+         */
+        function toggleGalleryMode() {
+            const gallery = document.getElementById('dynamic-gallery');
+            if (galleryMode === 'grid') {
+                galleryMode = 'masonry';
+                gallery.classList.remove('gallery-grid');
+                gallery.classList.add('columns-1', 'md:columns-2', 'lg:columns-3', 'gap-4');
+                showNotification('Режим галереи: Masonry', 'info');
+            } else {
+                galleryMode = 'grid';
+                gallery.classList.remove('columns-1', 'md:columns-2', 'lg:columns-3', 'gap-4');
+                gallery.classList.add('gallery-grid');
+                showNotification('Режим галереи: Grid', 'info');
+            }
+        }
+        
+        /**
+         * Открывает модальное окно с изображением
+         */
+        function openImageModal(themeName) {
+            const currentMood = html.getAttribute('data-mood');
+            const themeKeyMap = Object.values(themeConfigs).reduce((acc, curr) => {
+                acc[curr.themeName] = curr.key;
+                return acc;
+            }, {});
+            
+            const targetThemeKey = themeKeyMap[themeName] || html.getAttribute('data-theme');
+            const imageUrl = getPlaceholderUrl(targetThemeKey, currentMood);
+            
+            modalImageTitle.textContent = themeName;
+            modalImageContent.style.backgroundImage = `url('${imageUrl}')`;
+            modalImageDescription.textContent = `Тема: ${themeConfigs[targetThemeKey]?.themeName || themeName} | Настроение: ${moodConfigs[currentMood].modifier}`;
+            
+            imageModal.classList.remove('hidden');
+            imageModal.classList.add('flex');
+        }
+        
+        /**
+         * Закрывает модальное окно с изображением
+         */
+        function closeImageModal() {
+            imageModal.classList.remove('flex');
+            imageModal.classList.add('hidden');
+        }
+
+
+        //
+        // 4. ДОПОЛНИТЕЛЬНАЯ ЛОГИКА И ИНИЦИАЛИЗАЦИЯ
+        //
+
+        /**
+         * Обновляет активное состояние кнопок управления
+         */
+        function updateActiveControls(type, value) {
+            document.querySelectorAll(`[data-${type}-switch]`).forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute(`data-${type}-switch`) === value) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+        
+        /**
+         * Закрывает мобильное меню
+         */
+        function closeMobileMenu() {
+            mobileMenu.classList.add('hidden');
+            mobileMenu.style.transform = 'translateY(-100%)';
+            menuToggle.querySelector('svg').style.transform = 'rotate(0deg)';
+        }
+        
+        /**
+         * Инициализация при загрузке страницы
+         */
+        function initialize() {
+            // A. Настройка Авто-режима
+            const savedAutoMode = localStorage.getItem('isAutoMode');
+            if (savedAutoMode !== null) {
+                isAutoMode = savedAutoMode === 'true';
+            }
+            toggleAutoMode(isAutoMode, true); // Применяем сохраненное или дефолтное состояние
+
+            // B. Настройка настроения (Характер)
+            const savedMood = localStorage.getItem('currentMood') || 'peaceful';
+            setMood(savedMood); // Это вызовет обновление контента и галереи
+
+            // C. Навигация
+            setupNavigation();
+            
+            // D. Настройка времени
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            
+            // E. Настройка определения устройства
+            updateDeviceDisplay();
+            window.addEventListener('resize', updateDeviceDisplay);
+            
+            // F. Настройка прогресс-бара прокрутки
+            window.addEventListener('scroll', updateScrollProgress);
+            
+            // G. Добавление ripple эффекта ко всем кнопкам
+            document.querySelectorAll('.btn-primary').forEach(button => {
+                button.addEventListener('click', createRipple);
+            });
+            
+            // H. Настройка кнопки "Начать проект"
+            if (startProjectBtn) {
+                startProjectBtn.addEventListener('click', function() {
+                    showSection('contact');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    showNotification('Переход к форме контактов', 'info');
+                });
+            }
+            
+            // I. Настройка закрытия модального окна по клику вне его
+            imageModal.addEventListener('click', function(e) {
+                if (e.target === imageModal) {
+                    closeImageModal();
+                }
+            });
+            
+            // J. Настройка анимации появления секций при прокрутке
+            setupScrollAnimations();
+            
+            console.log('Flux Studio инициализирован!');
+        }
+        
+        /**
+         * Настройка анимаций при прокрутке
+         */
+        function setupScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.scroll-reveal').forEach(el => {
+                observer.observe(el);
+            });
+        }
+        
+        /**
+         * Логика переключения секций (симуляция страниц)
+         */
+        function setupNavigation() {
+            menuToggle.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+                if (mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.style.transform = 'translateY(-100%)';
+                    menuToggle.querySelector('svg').style.transform = 'rotate(0deg)';
+                } else {
+                    mobileMenu.style.transform = 'translateY(0)';
+                    menuToggle.querySelector('svg').style.transform = 'rotate(90deg)';
+                }
+            });
+            
+            const initialHash = window.location.hash.substring(1) || 'home';
+            showSection(initialHash);
+            
+            window.addEventListener('hashchange', () => {
+                const newHash = window.location.hash.substring(1) || 'home';
+                showSection(newHash);
+            });
+            
+            // Закрытие меню при клике на ссылку
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', closeMobileMenu);
+            });
+        }
+
+        /**
+         * Показать конкретную секцию
+         */
+        function showSection(sectionId) {
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+                section.classList.add('hidden');
+            });
+
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                setTimeout(() => {
+                    targetSection.classList.add('active');
+                }, 50);
+            }
+            
+            // Обновляем активную ссылку в навигации
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${sectionId}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        /**
+         * Обработка отправки формы (замена alert)
+         */
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            // Создаем эффект ripple
+            createRipple(event);
+            
+            // Показываем статус
+            statusMessage.classList.remove('hidden');
+            
+            // Показываем уведомление
+            showNotification(notificationMessages.formSuccess, 'success');
+            
+            // Скрываем статус через 5 секунд
+            setTimeout(() => {
+                statusMessage.classList.add('hidden');
+            }, 5000);
+            
+            // Очистка формы
+            event.target.reset();
+        }
+
+        // Запуск инициализации
+        window.addEventListener('DOMContentLoaded', initialize);
+
+    </script>
+</body>
+</html>
